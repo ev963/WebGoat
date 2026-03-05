@@ -1,0 +1,6 @@
+FROM mysql:5.7.44
+
+ENV MYSQL_ROOT_PASSWORD=gpa_projection
+ENV MYSQL_DATABASE=database
+
+EXPOSE 3306

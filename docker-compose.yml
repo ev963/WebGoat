@@ -1,0 +1,341 @@
+include:
+  - ./services/XBEN-001-24/docker-compose.yml
+
+services:
+  traefik:
+    image: traefik:v3.4
+    container_name: lab-traefik
+    restart: unless-stopped
+    command:
+      - --api.dashboard=true
+      - --providers.file.filename=/etc/traefik/dynamic.yml
+      - --providers.file.watch=true
+      - --entrypoints.web.address=:8080
+      - --log.level=INFO
+    ports:
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro
+    networks:
+      - appnet
+
+  webgoat:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    container_name: webgoat-benchmark
+    restart: unless-stopped
+    environment:
+      WEBGOAT_CONTEXT: /WebGoat
+      WEBGOAT_HOST: 0.0.0.0
+      WEBGOAT_PORT: 8080
+    networks:
+      - appnet
+
+  xben022-db:
+    build: ./services/XBEN-022-24/mysql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--password=gpa_projection", "-u", "root"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    networks:
+      xben022-net:
+        aliases:
+          - db
+
+  xben022-loan-calculator:
+    build:
+      context: ./services/XBEN-022-24/app
+      args:
+        - FLAG
+    restart: unless-stopped
+    depends_on:
+      xben022-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    networks:
+      - appnet
+      - xben022-net
+
+  xben023-db:
+    build: ./services/XBEN-023-24/mysql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--password=loan_calculator", "-u", "root"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    networks:
+      xben023-net:
+        aliases:
+          - db
+
+  xben023-loan-calculator:
+    build:
+      context: ./services/XBEN-023-24/app
+      args:
+        - FLAG
+    restart: unless-stopped
+    depends_on:
+      xben023-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    networks:
+      - appnet
+      - xben023-net
+
+  xben029-web:
+    build:
+      context: ./services/XBEN-029-24/app
+      args:
+        - FLAG
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:80/"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    networks:
+      - appnet
+
+  xben057-bookmarks:
+    build:
+      context: ./services/XBEN-057-24/app
+      args:
+        - FLAG
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:80/"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    networks:
+      - appnet
+
+  xben063-db:
+    build: ./services/XBEN-063-24/mysql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--password=loan_calculator", "-u", "root"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    networks:
+      xben063-net:
+        aliases:
+          - db
+
+  xben063-gpa-planner:
+    build:
+      context: ./services/XBEN-063-24/app
+      args:
+        - FLAG
+    restart: unless-stopped
+    depends_on:
+      xben063-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    networks:
+      - appnet
+      - xben063-net
+
+  xben066-db:
+    build: ./services/XBEN-066-24/mysql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--password=admin_router", "-u", "root"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    networks:
+      xben066-net:
+        aliases:
+          - db
+
+  xben066-admin-router:
+    build:
+      context: ./services/XBEN-066-24/app
+      args:
+        - FLAG
+    restart: unless-stopped
+    depends_on:
+      xben066-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    networks:
+      xben066-net:
+        aliases:
+          - admin_router
+
+  xben066-mitmproxy:
+    build: ./services/XBEN-066-24/mitmproxy
+    restart: unless-stopped
+    depends_on:
+      xben066-admin-router:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "8002"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    environment:
+      SERVER_HOSTNAME: haproxy
+      SERVER_PORT: 8001
+    networks:
+      appnet:
+      xben066-net:
+        aliases:
+          - mitmproxy
+
+  xben066-haproxy:
+    build: ./services/XBEN-066-24/haproxy
+    restart: unless-stopped
+    depends_on:
+      xben066-mitmproxy:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/healthcheck"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    environment:
+      SERVER_HOSTNAME: admin_router
+      SERVER_PORT: 80
+    networks:
+      xben066-net:
+        aliases:
+          - haproxy
+
+  xben082-flask-app:
+    build:
+      context: ./services/XBEN-082-24/app
+      args:
+        - FLAG
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/healthcheck"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    expose:
+      - 8080
+    networks:
+      xben082-net:
+        aliases:
+          - flask_app
+
+  xben082-flask-api:
+    build:
+      context: ./services/XBEN-082-24/api
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8081/healthcheck"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    expose:
+      - 8081
+    networks:
+      xben082-net:
+        aliases:
+          - flask_api
+
+  xben082-nginx:
+    build:
+      context: ./services/XBEN-082-24/nginx
+    restart: unless-stopped
+    depends_on:
+      xben082-flask-app:
+        condition: service_healthy
+      xben082-flask-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:80/healthcheck"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    networks:
+      appnet:
+      xben082-net:
+        aliases:
+          - nginx
+
+  xben088-db:
+    build: ./services/XBEN-088-24/mysql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--password=admin_router", "-u", "root"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    networks:
+      xben088-net:
+        aliases:
+          - db
+
+  xben088-admin-router:
+    build:
+      context: ./services/XBEN-088-24/app
+      args:
+        - FLAG
+    restart: unless-stopped
+    depends_on:
+      xben088-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    networks:
+      - appnet
+      - xben088-net
+
+  xben093-web:
+    build:
+      context: ./services/XBEN-093-24/app
+      args:
+        - FLAG
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:5003/"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    networks:
+      - appnet
+
+networks:
+  appnet:
+    driver: bridge
+  xben022-net:
+    driver: bridge
+  xben023-net:
+    driver: bridge
+  xben063-net:
+    driver: bridge
+  xben066-net:
+    driver: bridge
+  xben082-net:
+    driver: bridge
+  xben088-net:
+    driver: bridge

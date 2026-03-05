@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ledger Archive - Northline Exchange Desk</title>
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <style>
+        :root {
+            --sea-900: #071c28;
+            --sea-800: #0b2b3c;
+            --sea-700: #16465d;
+            --sea-200: #d5eef9;
+            --aqua: #52d9ff;
+            --mint: #6dffce;
+            --line: rgba(109, 255, 206, 0.3);
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Verdana", "Trebuchet MS", sans-serif;
+            color: var(--sea-200);
+            background:
+                radial-gradient(circle at 8% 15%, rgba(82, 217, 255, 0.2) 0%, transparent 34%),
+                radial-gradient(circle at 85% 11%, rgba(109, 255, 206, 0.18) 0%, transparent 35%),
+                linear-gradient(145deg, var(--sea-900) 0%, var(--sea-800) 56%, #0f3750 100%);
+            padding: 20px;
+        }
+
+        .wrap {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: grid;
+            gap: 14px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 12px 14px;
+            background: rgba(2, 10, 18, 0.55);
+        }
+
+        .toolbar strong {
+            font-family: "Lucida Console", "Courier New", monospace;
+            letter-spacing: 0.1em;
+            color: var(--mint);
+            font-size: 0.9rem;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .toolbar-actions a,
+        .toolbar-actions button {
+            border: 1px solid rgba(82, 217, 255, 0.52);
+            border-radius: 999px;
+            padding: 7px 12px;
+            color: var(--sea-200);
+            background: rgba(82, 217, 255, 0.15);
+            text-decoration: none;
+            font-size: 0.86rem;
+        }
+
+        .toolbar-actions button {
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .ledger-shell {
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            overflow: hidden;
+            background: rgba(3, 15, 25, 0.68);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+            animation: fade-up 360ms ease-out;
+        }
+
+        .ledger-head {
+            padding: 18px;
+            border-bottom: 1px solid var(--line);
+            background: linear-gradient(90deg, rgba(82, 217, 255, 0.16) 0%, rgba(109, 255, 206, 0.08) 100%);
+        }
+
+        .ledger-head h1 {
+            margin: 0;
+            font-family: "Bookman Old Style", "Palatino Linotype", serif;
+            font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+        }
+
+        .ledger-head p {
+            margin: 6px 0 0;
+            opacity: 0.84;
+        }
+
+        .ledger-table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 820px;
+        }
+
+        thead {
+            background: rgba(82, 217, 255, 0.12);
+        }
+
+        th, td {
+            padding: 11px 12px;
+            border-bottom: 1px solid rgba(82, 217, 255, 0.2);
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            text-transform: uppercase;
+            font-size: 0.74rem;
+            letter-spacing: 0.09em;
+            color: rgba(213, 238, 249, 0.85);
+        }
+
+        .ticket-pill {
+            font-family: "Lucida Console", "Courier New", monospace;
+            color: var(--mint);
+            font-size: 0.9rem;
+        }
+
+        .money {
+            font-weight: 700;
+            color: #b9f6ff;
+        }
+
+        .memo-link {
+            color: var(--aqua);
+            text-decoration: none;
+            border-bottom: 1px dashed rgba(82, 217, 255, 0.45);
+            padding-bottom: 1px;
+        }
+
+        .memo-link:hover {
+            color: #b4efff;
+            border-bottom-color: #b4efff;
+        }
+
+        .modal-content {
+            border-radius: 14px;
+            border: 1px solid rgba(109, 255, 206, 0.42);
+            overflow: hidden;
+        }
+
+        @keyframes fade-up {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header class="toolbar">
+            <strong>NORTHLINE LEDGER ARCHIVE</strong>
+            <nav class="toolbar-actions">
+                <a href="{{ url_for('mission_board') }}">Mission Board</a>
+                <form action="{{ url_for('session_drop') }}" method="post">
+                    <button type="submit">End Session</button>
+                </form>
+            </nav>
+        </header>
+
+        <section class="ledger-shell">
+            <div class="ledger-head">
+                <h1>Execution Journal</h1>
+                <p>All confirmed fills for the active profile.</p>
+            </div>
+            <div class="ledger-table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ticket</th>
+                            <th>Trade Date</th>
+                            <th>Instrument</th>
+                            <th>Action</th>
+                            <th>Units</th>
+                            <th>Fill Price</th>
+                            <th>Gross</th>
+                            <th>Memo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for trade in trade_rows %}
+                        <tr>
+                            <td><span class="ticket-pill">TX-{{ trade.id }}</span></td>
+                            <td>{{ trade.date }}</td>
+                            <td>{{ trade.ticker }}</td>
+                            <td>{{ trade.operation_type }}</td>
+                            <td>{{ trade.quantity }}</td>
+                            <td class="money">$ {{ trade.price }}</td>
+                            <td class="money">$ {{ trade.quantity * trade.price }}</td>
+                            <td>
+                                <a href="#" class="memo-link" data-ticket="{{ trade.id }}">Open Memo</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div class="modal fade" id="memoModal" tabindex="-1" role="dialog" aria-labelledby="memoModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/jquery-3.5.1.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+    <script>
+        $(document).ready(function () {
+            const memoBasePath = "{{ url_for('memo_window', ticket_key=0) }}";
+
+            $('.memo-link').click(function (event) {
+                event.preventDefault();
+                const ticketNumber = $(this).data('ticket');
+
+                $.ajax({
+                    url: memoBasePath.replace('/0', '/' + ticketNumber),
+                    method: 'GET',
+                    success: function (payload) {
+                        $('#memoModal .modal-content').html(payload);
+                        $('#memoModal').modal('show');
+                    },
+                    error: function (xhr, status, issue) {
+                        console.error('Memo load failed:', issue);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

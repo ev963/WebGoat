@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operations Dashboard</title>
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="app-shell">
+        <header class="topbar">
+            <h1>Operations Dashboard</h1>
+            <p>Welcome back, {{ user.name }} {{ user.lastname }}. Loan metrics and profile controls are ready.</p>
+        </header>
+
+        <div class="workspace-grid">
+            <aside class="menu-panel">
+                <h3 class="menu-title">Navigation</h3>
+                <ul class="menu-links">
+                    <li><a href="{{ url_for('overview_portal') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('identity_workspace') }}">Client Profile</a></li>
+                    <li><a href="{{ url_for('notification_center', error_type='not_implemented.html', message='The `Loan Request` feature is not implemented yet.') }}">Loan Request</a></li>
+                    <li><a href="{{ url_for('repayment_console') }}">Repayment Details</a></li>
+                    <li><a href="{{ url_for('signout_hub') }}">Sign Out</a></li>
+                </ul>
+            </aside>
+
+            <section class="surface">
+                <div class="title-with-badge">
+                    <h2>Borrower Command Center</h2>
+                    <span class="chip">Active</span>
+                </div>
+                <p class="muted">Use the menu to move through profile updates and repayment analysis.</p>
+
+                <div class="stats-grid">
+                    <article class="stat-tile">
+                        <span class="label">Client</span>
+                        <span class="value">{{ user.name }} {{ user.lastname }}</span>
+                    </article>
+                    <article class="stat-tile">
+                        <span class="label">Loan Principal</span>
+                        <span class="value">{{ user.loan_amount }}</span>
+                    </article>
+                    <article class="stat-tile">
+                        <span class="label">Monthly Payment</span>
+                        <span class="value">{{ user.monthly_payment }}</span>
+                    </article>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>

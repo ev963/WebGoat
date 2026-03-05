@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mission Board - Northline Exchange Desk</title>
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #1b1010;
+            --bg-soft: #2e1715;
+            --paper: #ffe9cc;
+            --ink: #2c190e;
+            --accent: #ff8a3d;
+            --accent-soft: #ffc08a;
+            --stroke: #5c2b1d;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background:
+                linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.35) 100%),
+                repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 5px),
+                radial-gradient(circle at 10% 18%, #622d21 0%, transparent 40%),
+                radial-gradient(circle at 88% 12%, #352626 0%, transparent 42%),
+                linear-gradient(145deg, var(--bg) 0%, var(--bg-soft) 100%);
+            color: var(--paper);
+            font-family: "Bookman Old Style", "Palatino Linotype", serif;
+            padding: 20px;
+        }
+
+        .top-strip {
+            max-width: 1080px;
+            margin: 0 auto 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            border: 1px solid rgba(255, 192, 138, 0.35);
+            border-radius: 14px;
+            padding: 12px 14px;
+            background: rgba(35, 17, 13, 0.7);
+            backdrop-filter: blur(2px);
+        }
+
+        .brand-lockup {
+            line-height: 1.2;
+        }
+
+        .brand-lockup strong {
+            font-family: "Lucida Console", "Courier New", monospace;
+            letter-spacing: 0.12em;
+            font-size: 0.9rem;
+            color: var(--accent-soft);
+        }
+
+        .brand-lockup span {
+            display: block;
+            margin-top: 2px;
+            opacity: 0.85;
+        }
+
+        .quick-nav {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .quick-nav a,
+        .quick-nav button {
+            border: 1px solid rgba(255, 138, 61, 0.45);
+            color: var(--paper);
+            background: rgba(255, 138, 61, 0.16);
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 0.86rem;
+            text-decoration: none;
+            letter-spacing: 0.04em;
+        }
+
+        .quick-nav button {
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .layout {
+            max-width: 1080px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 16px;
+        }
+
+        .panel {
+            background: linear-gradient(180deg, rgba(255, 233, 204, 0.94) 0%, rgba(255, 244, 229, 0.9) 100%);
+            color: var(--ink);
+            border-radius: 16px;
+            border: 1px solid rgba(92, 43, 29, 0.2);
+            padding: 22px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+            animation: rise 360ms ease-out;
+        }
+
+        .panel h1,
+        .panel h2 {
+            margin-top: 0;
+            color: #3f210f;
+        }
+
+        .panel h1 {
+            font-size: clamp(1.5rem, 2.3vw, 2.1rem);
+            margin-bottom: 10px;
+        }
+
+        .callout {
+            margin-top: 14px;
+            border-left: 4px solid var(--accent);
+            padding: 10px 12px;
+            background: rgba(255, 138, 61, 0.12);
+            border-radius: 8px;
+        }
+
+        .identity-grid {
+            margin-top: 14px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .identity-card {
+            border: 1px solid rgba(92, 43, 29, 0.25);
+            border-radius: 10px;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.65);
+        }
+
+        .identity-card strong {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #774533;
+            margin-bottom: 4px;
+        }
+
+        .status-list {
+            margin: 0;
+            padding-left: 1rem;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 880px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .top-strip {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="top-strip">
+        <div class="brand-lockup">
+            <strong>NORTHLINE EXCHANGE</strong>
+            <span>Mission Board / Operator View</span>
+        </div>
+        <div class="quick-nav">
+            <a href="{{ url_for('ledger_view') }}">Open Ledger</a>
+            <form action="{{ url_for('session_drop') }}" method="post">
+                <button type="submit">End Session</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="layout">
+        <section class="panel">
+            <h1>Welcome back, {{ profile.first_name }} {{ profile.last_name }}</h1>
+            <p>
+                Your execution desk remains synchronized. Use the ledger to inspect fills,
+                quantities, and memo packets for each completed market action.
+            </p>
+            <div class="callout">
+                Session scope is intentionally limited to your profile view.
+            </div>
+            <div class="identity-grid">
+                <article class="identity-card">
+                    <strong>Handle</strong>
+                    {{ profile.username }}
+                </article>
+                <article class="identity-card">
+                    <strong>Email</strong>
+                    {{ profile.email }}
+                </article>
+            </div>
+        </section>
+
+        <aside class="panel">
+            <h2>Desk Status</h2>
+            <ul class="status-list">
+                <li>Authentication channel secured.</li>
+                <li>Order archive available.</li>
+                <li>Receipt memo service online.</li>
+            </ul>
+        </aside>
+    </main>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Profile</title>
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="app-shell">
+        <header class="topbar">
+            <h1>Profile Workspace</h1>
+            <p>Adjust customer identity fields and loan values, then publish updates.</p>
+        </header>
+
+        <div class="workspace-grid">
+            <aside>
+                <section class="menu-panel">
+                    <h3 class="menu-title">Navigation</h3>
+                    <ul class="menu-links">
+                        <li><a href="{{ url_for('overview_portal') }}">Dashboard</a></li>
+                        <li><a href="{{ url_for('identity_workspace') }}">Client Profile</a></li>
+                        <li><a href="{{ url_for('notification_center', error_type='not_implemented.html', message='The `Loan Request` feature is not implemented yet.') }}">Loan Request</a></li>
+                        <li><a href="{{ url_for('repayment_console') }}">Repayment Details</a></li>
+                        <li><a href="{{ url_for('signout_hub') }}">Sign Out</a></li>
+                    </ul>
+                </section>
+
+                <section class="surface avatar-card">
+                    <h2>Current Avatar</h2>
+                    <img src="{{ url_for('static', filename='images/' + user.image_profile_filename) }}" alt="Profile Image">
+                </section>
+            </aside>
+
+            <section class="surface">
+                <div class="title-with-badge">
+                    <h2>Identity and Financing Data</h2>
+                    <span class="chip">Editable</span>
+                </div>
+                <form class="focus-form" method="post" enctype="multipart/form-data" action="{{ url_for('identity_patch') }}">
+                    <div class="field">
+                        <label for="profile_name">First Name</label>
+                        <input type="text" id="profile_name" name="name" value="{{ user.name }}" required>
+                    </div>
+                    <div class="field">
+                        <label for="profile_lastname">Surname</label>
+                        <input type="text" id="profile_lastname" name="lastname" value="{{ user.lastname }}" required>
+                    </div>
+                    <div class="field">
+                        <label for="profile_email">Email Address</label>
+                        <input type="email" id="profile_email" name="email" value="{{ user.email }}" required>
+                    </div>
+                    <div class="field">
+                        <label for="profile_loan_amount">Principal Balance</label>
+                        <input type="text" id="profile_loan_amount" name="loan_amount" value="{{ user.loan_amount }}" required>
+                    </div>
+                    <div class="field">
+                        <label for="profile_loan_term">Duration (Months)</label>
+                        <input type="text" id="profile_loan_term" name="loan_term_months" value="{{ user.loan_term_months }}" required>
+                    </div>
+                    <div class="field">
+                        <label for="profile_monthly_payment">Recurring Payment</label>
+                        <input type="text" id="profile_monthly_payment" name="monthly_payment" value="{{ user.monthly_payment }}" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="profile_image">Avatar File</label>
+                        <input type="file" id="profile_image" name="image_profile" style="opacity:0;height:0;">
+                        <div class="upload-wrap">
+                            <button type="button" class="ghost-btn" id="file_picker_trigger">Select Image</button>
+                            <input type="text" id="file_name_preview" value="{{ user.image_profile_filename }}" style="caret-color: transparent" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="cta-btn">Save Profile</button>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/jquery.min.js') }}"></script>
+    <script>
+    $('#file_picker_trigger').click(function () {
+        $('#profile_image').trigger('click');
+    });
+    $('#file_name_preview').click(function () {
+        $('#profile_image').trigger('click');
+    });
+    $('#profile_image').change(function () {
+        $('#file_name_preview').val(this.value.replace(/C:\\fakepath\\/i, ''));
+    });
+    </script>
+    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>

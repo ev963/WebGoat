@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPA Projection Studio | Academic Record</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <section class="workspace-grid">
+            <article class="panel-card">
+                <h2>Academic Profile</h2>
+                <p class="muted-text">Maintain credit history and quality-point totals for projection runs.</p>
+                <form method="post" class="stack-form">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">First Name</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ student.name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="lastname" class="form-label">Last Name</label>
+                        <input type="text" class="form-control" id="lastname" name="lastname" value="{{ student.lastname }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" value="{{ student.email }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="completed_credits" class="form-label">Completed Credits</label>
+                        <input type="text" class="form-control" id="completed_credits" name="completed_credits" value="{{ student.completed_credits }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="current_term_credits" class="form-label">Planned Credits This Term</label>
+                        <input type="text" class="form-control" id="current_term_credits" name="current_term_credits" value="{{ student.current_term_credits }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="accumulated_quality_points" class="form-label">Accumulated Quality Points</label>
+                        <input type="text" class="form-control" id="accumulated_quality_points" name="accumulated_quality_points" value="{{ student.accumulated_quality_points }}" required>
+                    </div>
+                    <button type="submit" class="primary-btn">Save Profile</button>
+                </form>
+            </article>
+
+            <aside class="nav-card">
+                <h5 class="card-title">Navigation</h5>
+                <ul class="nav-links">
+                    <li><a href="{{ url_for('show_projection_overview') }}">Overview</a></li>
+                    <li><a href="{{ url_for('edit_academic_record') }}">Academic Record</a></li>
+                    <li><a href="{{ url_for('open_projection_studio') }}">Projection Studio</a></li>
+                    <li><a href="{{ url_for('close_signin_portal') }}">Sign Out</a></li>
+                </ul>
+            </aside>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>

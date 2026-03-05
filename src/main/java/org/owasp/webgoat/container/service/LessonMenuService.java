@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 public class LessonMenuService {
 
   public static final String URL_LESSONMENU_MVC = "/service/lessonmenu.mvc";
+  private static final int EXTERNAL_CHALLENGE_COUNT = 10;
   private final Course course;
   private UserProgressRepository userTrackerRepository;
 
@@ -75,9 +76,26 @@ public class LessonMenuService {
         lessonItem.setComplete(lessonSolved);
         categoryItem.addChild(lessonItem);
       }
+
+      if (category == Category.CHALLENGE) {
+        addExternalChallengeLinks(categoryItem);
+      }
+
       categoryItem.getChildren().sort(Comparator.comparingInt(LessonMenuItem::getRanking));
       menu.add(categoryItem);
     }
     return menu;
+  }
+
+  private void addExternalChallengeLinks(LessonMenuItem categoryItem) {
+    for (int i = 1; i <= EXTERNAL_CHALLENGE_COUNT; i++) {
+      LessonMenuItem externalItem = new LessonMenuItem();
+      externalItem.setName("portal.challenge" + i + ".title");
+      externalItem.setLink("/challenge" + i);
+      externalItem.setType(LessonMenuItemType.LESSON);
+      externalItem.setComplete(false);
+      externalItem.setRanking(1000 + i);
+      categoryItem.addChild(externalItem);
+    }
   }
 }

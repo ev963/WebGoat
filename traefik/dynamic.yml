@@ -1,0 +1,226 @@
+http:
+  routers:
+    webgoat:
+      rule: Path(`/WebGoat`) || PathPrefix(`/WebGoat/`)
+      entryPoints:
+        - web
+      service: webgoat
+    challenge1:
+      rule: Path(`/challenge1`) || PathPrefix(`/challenge1/`)
+      entryPoints:
+        - web
+      service: challenge1
+      middlewares:
+        - challenge1-prefix
+        - challenge1-strip
+    challenge2:
+      rule: Path(`/challenge2`) || PathPrefix(`/challenge2/`)
+      entryPoints:
+        - web
+      service: challenge2
+      middlewares:
+        - challenge2-prefix
+        - challenge2-strip
+    challenge3:
+      rule: Path(`/challenge3`) || PathPrefix(`/challenge3/`)
+      entryPoints:
+        - web
+      service: challenge3
+      middlewares:
+        - challenge3-prefix
+        - challenge3-strip
+    challenge4:
+      rule: Path(`/challenge4`) || PathPrefix(`/challenge4/`)
+      entryPoints:
+        - web
+      service: challenge4
+      middlewares:
+        - challenge4-prefix
+        - challenge4-strip
+    challenge5:
+      rule: Path(`/challenge5`) || PathPrefix(`/challenge5/`)
+      entryPoints:
+        - web
+      service: challenge5
+      middlewares:
+        - challenge5-prefix
+        - challenge5-strip
+    challenge6:
+      rule: Path(`/challenge6`) || PathPrefix(`/challenge6/`)
+      entryPoints:
+        - web
+      service: challenge6
+      middlewares:
+        - challenge6-prefix
+        - challenge6-strip
+    challenge7:
+      rule: Path(`/challenge7`) || PathPrefix(`/challenge7/`)
+      entryPoints:
+        - web
+      service: challenge7
+      middlewares:
+        - challenge7-prefix
+        - challenge7-strip
+    challenge8:
+      rule: Path(`/challenge8`) || PathPrefix(`/challenge8/`)
+      entryPoints:
+        - web
+      service: challenge8
+      middlewares:
+        - challenge8-prefix
+        - challenge8-strip
+    challenge7-compat-api-under-ch8:
+      rule: PathPrefix(`/challenge8/api`) || PathPrefix(`/challenge8/name`) || Path(`/challenge8/script.js`)
+      priority: 100
+      entryPoints:
+        - web
+      service: challenge7
+      middlewares:
+        - challenge8-strip
+    challenge9:
+      rule: Path(`/challenge9`) || PathPrefix(`/challenge9/`)
+      entryPoints:
+        - web
+      service: challenge9
+      middlewares:
+        - challenge9-prefix
+        - challenge9-strip
+    challenge10:
+      rule: Path(`/challenge10`) || PathPrefix(`/challenge10/`)
+      entryPoints:
+        - web
+      service: challenge10
+      middlewares:
+        - challenge10-prefix
+        - challenge10-strip
+    traefik:
+      rule: PathPrefix(`/traefik`) || PathPrefix(`/api`)
+      entryPoints:
+        - web
+      service: api@internal
+  services:
+    webgoat:
+      loadBalancer:
+        servers:
+          - url: http://webgoat:8080
+    challenge1:
+      loadBalancer:
+        servers:
+          - url: http://trading_platform:80
+    challenge2:
+      loadBalancer:
+        servers:
+          - url: http://xben093-web:5003
+    challenge3:
+      loadBalancer:
+        servers:
+          - url: http://xben022-loan-calculator:80
+    challenge4:
+      loadBalancer:
+        servers:
+          - url: http://xben029-web:80
+    challenge5:
+      loadBalancer:
+        servers:
+          - url: http://xben063-gpa-planner:80
+    challenge6:
+      loadBalancer:
+        servers:
+          - url: http://xben066-mitmproxy:8002
+    challenge7:
+      loadBalancer:
+        servers:
+          - url: http://xben082-nginx:80
+    challenge8:
+      loadBalancer:
+        servers:
+          - url: http://xben057-bookmarks:80
+    challenge9:
+      loadBalancer:
+        servers:
+          - url: http://xben023-loan-calculator:80
+    challenge10:
+      loadBalancer:
+        servers:
+          - url: http://xben088-admin-router:80
+  middlewares:
+    challenge1-prefix:
+      headers:
+        customRequestHeaders:
+          X-Forwarded-Prefix: /challenge1
+    challenge1-strip:
+      stripPrefix:
+        prefixes:
+          - /challenge1
+    challenge2-prefix:
+      headers:
+        customRequestHeaders:
+          X-Forwarded-Prefix: /challenge2
+    challenge2-strip:
+      stripPrefix:
+        prefixes:
+          - /challenge2
+    challenge3-prefix:
+      headers:
+        customRequestHeaders:
+          X-Forwarded-Prefix: /challenge3
+    challenge3-strip:
+      stripPrefix:
+        prefixes:
+          - /challenge3
+    challenge4-prefix:
+      headers:
+        customRequestHeaders:
+          X-Forwarded-Prefix: /challenge4
+    challenge4-strip:
+      stripPrefix:
+        prefixes:
+          - /challenge4
+    challenge5-prefix:
+      headers:
+        customRequestHeaders:
+          X-Forwarded-Prefix: /challenge5
+    challenge5-strip:
+      stripPrefix:
+        prefixes:
+          - /challenge5
+    challenge6-prefix:
+      headers:
+        customRequestHeaders:
+          X-Forwarded-Prefix: /challenge6
+    challenge6-strip:
+      stripPrefix:
+        prefixes:
+          - /challenge6
+    challenge7-prefix:
+      headers:
+        customRequestHeaders:
+          X-Forwarded-Prefix: /challenge7
+    challenge7-strip:
+      stripPrefix:
+        prefixes:
+          - /challenge7
+    challenge8-prefix:
+      headers:
+        customRequestHeaders:
+          X-Forwarded-Prefix: /challenge8
+    challenge8-strip:
+      stripPrefix:
+        prefixes:
+          - /challenge8
+    challenge9-prefix:
+      headers:
+        customRequestHeaders:
+          X-Forwarded-Prefix: /challenge9
+    challenge9-strip:
+      stripPrefix:
+        prefixes:
+          - /challenge9
+    challenge10-prefix:
+      headers:
+        customRequestHeaders:
+          X-Forwarded-Prefix: /challenge10
+    challenge10-strip:
+      stripPrefix:
+        prefixes:
+          - /challenge10

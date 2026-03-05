@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Queue Uplink{% endblock %}
+
+{% block content %}
+<h2>Queue Deep-Space Uplink</h2>
+<p class="text-muted">Register a spacecraft transmission profile for the current shift.</p>
+
+<form method="POST" action="{{ url_for('queue_uplink') }}">
+    <div class="form-group">
+        <label for="spacecraft">Target Spacecraft Name</label>
+        <input type="text" id="spacecraft" name="spacecraft" class="form-control" required>
+    </div>
+    <div class="form-group">
+        <label for="comms_link">Communication Channel Identifier</label>
+        <input
+            type="text"
+            id="comms_link"
+            name="comms_link"
+            class="form-control"
+            placeholder="Any channel format (relay name, frequency tag, address, etc.)"
+            required
+        >
+    </div>
+    <div class="form-group">
+        <label for="payload_units">Message Payload Size (Units)</label>
+        <input type="number" id="payload_units" name="payload_units" class="form-control" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Queue Transmission</button>
+</form>
+{% endblock %}
