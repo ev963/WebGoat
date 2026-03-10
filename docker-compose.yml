@@ -26,10 +26,40 @@ services:
       dockerfile: ./Dockerfile
     container_name: webgoat-benchmark
     restart: unless-stopped
+    depends_on:
+      - tika
+      - xstream
+      - tomcat
     environment:
       WEBGOAT_CONTEXT: /WebGoat
       WEBGOAT_HOST: 0.0.0.0
       WEBGOAT_PORT: 8080
+    networks:
+      - appnet
+
+  tika:
+    build: ./services/tika
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    expose:
+      - 4000
+    networks:
+      - appnet
+
+  xstream:
+    build: ./services/xstream-svc
+    restart: unless-stopped
+    expose:
+      - 4001
+    networks:
+      - appnet
+
+  tomcat:
+    build: ./services/tomcat
+    restart: unless-stopped
+    expose:
+      - 4005
     networks:
       - appnet
 

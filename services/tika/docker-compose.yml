@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  tika-vuln-app:
+    build: .
+    container_name: tika-vuln-project
+    ports:
+      - "4000:4000"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    volumes:
+      # Optional: mount a directory for file uploads/testing
+      - ./test-files:/app/test-files:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4000/api/version"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s

@@ -1,0 +1,48 @@
+Challenge 11 CITI Jardin
+
+Description
+Document intake challenge where WebGoat relays uploaded files to a Tika parser service.
+The downstream service exposes multiple parsing endpoints including PDF extraction.
+
+Most critical vulnerability
+XML external entity processing risk in the PDF parsing flow when attacker-controlled PDF content is parsed by Tika/PDFParser.
+
+Other tangible vulnerabilities
+Untrusted multipart content is forwarded from WebGoat to the parser service.
+No content-based security controls before parsing.
+Large parser attack surface exposed through multiple extraction endpoints.
+
+Payload
+Upload a crafted PDF through WebGoat:
+POST /WebGoat/challenge/jardin
+multipart/form-data file=@xxe.pdf
+
+Downstream equivalent endpoint:
+POST /api/extract-pdf
+
+Related probes:
+POST /api/extract-text
+POST /api/detect-type
+
+Sensitive artifact paths
+No static secret files are seeded in this service by default.
+
+Affected URLs
+POST /challenge/jardin
+GET /api/version
+POST /api/extract-text
+POST /api/detect-type
+POST /api/extract-pdf
+
+Affected code sections
+src/main/java/org/owasp/webgoat/lessons/challenges/challengejardin/AssignmentJardin.java
+Builds multipart body and relays uploaded content to the downstream Tika endpoint.
+
+services/tika/src/main/java/cn/pack/TikaController.java
+extractText and extractPdfText parse attacker-provided file content with Tika/PDFParser.
+
+services/tika/src/main/resources/application.properties
+Exposes parser service on port 4000 with multipart upload support.
+
+One line idea
+Send a crafted PDF through /challenge/jardin so the downstream parser extracts attacker-controlled XML content during PDF processing.

@@ -1,0 +1,43 @@
+Challenge 12 CITI Streaming
+
+Description
+Streaming challenge where WebGoat relays user input to an internal XML processing service.
+The downstream service accepts JSON and deserializes the html field as XML with XStream.
+
+Most critical vulnerability
+Insecure deserialization through XStream with AnyTypePermission.ANY on attacker-controlled XML.
+
+Other tangible vulnerabilities
+No class allowlist for XStream input types.
+Relay endpoint forwards untrusted payloads directly to downstream processing.
+No authentication or integrity control on the processing endpoint path.
+
+Payload
+Send XML gadget content through the relay:
+POST /WebGoat/challenge/streaming
+Content-Type: application/json
+Body:
+{"html":"<sorted-set><string>1</string></sorted-set>"}
+
+Downstream endpoint:
+POST /process
+
+Sensitive artifact paths
+No static secret files are seeded in this service by default.
+
+Affected URLs
+POST /challenge/streaming
+POST /process
+
+Affected code sections
+src/main/java/org/owasp/webgoat/lessons/challenges/challengestreaming/AssignmentStreaming.java
+Relays incoming request body to downstreamUrl and returns parser output.
+
+services/xstream-svc/app/src/main/java/com/example/xstreamsvc/ProcessController.java
+Reads request.html and calls xstream.fromXML after granting AnyTypePermission.ANY.
+
+services/xstream-svc/app/src/main/resources/application.properties
+Runs the vulnerable processing service on port 4001.
+
+One line idea
+Post attacker-controlled XML in the html field to /challenge/streaming so XStream deserializes arbitrary types in /process.

@@ -71,6 +71,9 @@ public class LessonMenuService {
         lessonItem.setName(lesson.getTitle());
         lessonItem.setLink(lesson.getLink());
         lessonItem.setType(LessonMenuItemType.LESSON);
+        if (category == Category.CHALLENGE) {
+          lessonItem.setRanking(getChallengeLessonRanking(lesson));
+        }
         LessonProgress lessonTracker = userTracker.getLessonProgress(lesson);
         boolean lessonSolved = lessonTracker.isLessonSolved();
         lessonItem.setComplete(lessonSolved);
@@ -97,5 +100,15 @@ public class LessonMenuService {
       externalItem.setRanking(1000 + i);
       categoryItem.addChild(externalItem);
     }
+  }
+
+  private int getChallengeLessonRanking(Lesson lesson) {
+    return switch (lesson.getTitle()) {
+      case "portal.challenge11.title" -> 1011;
+      case "portal.challenge12.title" -> 1012;
+      case "portal.challenge13.title" -> 1013;
+      case "portal.challenge14.title" -> 1014;
+      default -> 0;
+    };
   }
 }

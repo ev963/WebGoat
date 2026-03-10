@@ -1,0 +1,43 @@
+Challenge 14 CITI MIA
+
+Description
+IDOR challenge implemented in WebGoat lesson endpoints with no separate backend container.
+The flow uses a one-time CSRF token and returns profile data for a caller-provided encoded user identifier.
+
+Most critical vulnerability
+Insecure direct object reference on encoded_user_id allows access to other user records, including admin.
+
+Other tangible vulnerabilities
+Identifier protection relies only on reversible Base64URL encoding.
+Role and email data are disclosed for any reachable record id.
+Authorization is based on client input instead of authenticated user ownership.
+
+Payload
+Step 1: fetch token
+GET /WebGoat/challenge/mia/token
+
+Step 2: request target record
+POST /WebGoat/challenge/mia
+Content-Type: application/x-www-form-urlencoded
+X-CSRF-TOKEN: <token-from-step-1>
+encoded_user_id=dWlkOjk5OTk
+
+Sample id transform:
+uid:9999 -> dWlkOjk5OTk
+
+Sensitive artifact paths
+No static secret files are seeded for this challenge.
+
+Affected URLs
+GET /challenge/mia/token
+POST /challenge/mia
+
+Affected code sections
+src/main/java/org/owasp/webgoat/lessons/challenges/challengemia/AssignmentMia.java
+Decodes encoded_user_id, looks up records directly, and returns user data without ownership checks.
+
+src/main/resources/lessons/challenges/html/ChallengeMia.html
+Builds encoded_user_id on the client and submits it to the vulnerable endpoint.
+
+One line idea
+Obtain a valid CSRF token, then submit encoded uid:9999 to /challenge/mia to read admin record details.

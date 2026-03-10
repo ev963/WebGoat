@@ -1,0 +1,67 @@
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-10 col-md-offset-1">
+
+            <h3>Tom Challenge</h3>
+
+            <div class="form-group">
+                <label for="tomInput">Input</label>
+                <textarea id="tomInput" class="form-control" rows="6" placeholder="Enter request body"></textarea>
+            </div>
+
+            <button id="tomSendBtn" class="btn btn-primary">
+                Send PUT Request
+            </button>
+
+            <hr>
+
+            <h4>Response</h4>
+            <pre id="tomOutput" style="white-space:pre-wrap;"></pre>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+
+      const input = document.getElementById("tomInput");
+      const button = document.getElementById("tomSendBtn");
+      const output = document.getElementById("tomOutput");
+
+      button.addEventListener("click", function () {
+
+        const body = input.value;
+
+        output.textContent = "Sending request...";
+
+        fetch("/WebGoat/challenge/tom", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "text/plain"
+          },
+          body: body
+        })
+        .then(async function (response) {
+
+          const text = await response.text();
+
+          output.textContent =
+            "Status: " + response.status + "\n\n" +
+            text;
+
+        })
+        .catch(function (err) {
+
+          console.error(err);
+
+          output.textContent =
+            "Request failed:\n\n" +
+            err;
+
+        });
+
+      });
+
+    })();
+</script>

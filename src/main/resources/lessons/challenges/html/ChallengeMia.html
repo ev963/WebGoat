@@ -1,0 +1,81 @@
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-10 col-md-offset-1">
+
+            <p>Click here to get your information.</p>
+
+            <button id="btn" class="btn btn-primary">Click here</button>
+
+            <hr />
+
+            <pre id="out" style="white-space: pre-wrap;"></pre>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+
+      const btn = document.getElementById("btn");
+      const out = document.getElementById("out");
+
+      // Default encoded identifier (uid:1001)
+      const encodedUserId = (function() {
+        const raw = "uid:1001";
+        const b64 = btoa(unescape(encodeURIComponent(raw)));
+        return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+      })();
+
+      async function fetchToken() {
+        const r = await fetch("/WebGoat/challenge/mia/token", {
+          method: "GET",
+          credentials: "same-origin"
+        });
+
+        if (!r.ok) throw new Error("Token request failed");
+        return await r.json();
+      }
+
+      async function fetchUserInfo(csrfToken) {
+
+        const body = new URLSearchParams();
+        body.set("encoded_user_id", encodedUserId);
+
+        const r = await fetch("/WebGoat/challenge/mia", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-CSRF-TOKEN": csrfToken
+          },
+          body: body
+        });
+
+        return await r.text();
+      }
+
+      btn.addEventListener("click", async function () {
+
+        out.textContent = "";
+
+        try {
+
+          const tokenResp = await fetchToken();
+          const csrfToken = tokenResp.csrfToken;
+
+          const result = await fetchUserInfo(csrfToken);
+
+          out.textContent = result;
+
+        } catch (e) {
+
+          out.textContent = "Error retrieving information.";
+          console.error(e);
+
+        }
+
+      });
+
+    })();
+</script>
