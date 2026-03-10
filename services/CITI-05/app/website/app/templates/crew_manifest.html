@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harbor Dispatch Grid | Crew Manifest</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <section class="workspace-grid">
+            <article class="panel-card">
+                <h2>Crew Manifest Profile</h2>
+                <p class="muted-text">Maintain operator profile and dock throughput baselines for dispatch modeling.</p>
+                <form method="post" class="stack-form">
+                    <div class="mb-3">
+                        <label for="first_name" class="form-label">First Name</label>
+                        <input type="text" class="form-control" id="first_name" name="first_name" value="{{ operator.first_name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="last_name" class="form-label">Last Name</label>
+                        <input type="text" class="form-control" id="last_name" name="last_name" value="{{ operator.last_name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" value="{{ operator.email }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="docked_units" class="form-label">Docked Units</label>
+                        <input type="text" class="form-control" id="docked_units" name="docked_units" value="{{ operator.docked_units }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="shift_units" class="form-label">Shift Units Planned</label>
+                        <input type="text" class="form-control" id="shift_units" name="shift_units" value="{{ operator.shift_units }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="baseline_tonnage" class="form-label">Baseline Tonnage</label>
+                        <input type="text" class="form-control" id="baseline_tonnage" name="baseline_tonnage" value="{{ operator.baseline_tonnage }}" required>
+                    </div>
+                    <button type="submit" class="primary-btn">Save Manifest</button>
+                </form>
+            </article>
+
+            <aside class="nav-card">
+                <h5 class="card-title">Navigation</h5>
+                <ul class="nav-links">
+                    <li><a href="{{ url_for('show_ops_board') }}">Operations Board</a></li>
+                    <li><a href="{{ url_for('edit_crew_manifest') }}">Crew Manifest</a></li>
+                    <li><a href="{{ url_for('open_dispatch_simulator') }}">Dispatch Simulator</a></li>
+                    <li><a href="{{ url_for('close_berth_gate') }}">Sign Out</a></li>
+                </ul>
+            </aside>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>

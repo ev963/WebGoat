@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Snapshot</title>
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="app-shell">
+        <header class="topbar">
+            <h1>Account Projection Board</h1>
+            <p>Inspect balance, statement window, and monthly spend before calculating projected totals.</p>
+        </header>
+
+        <div class="workspace-grid">
+            <aside class="menu-panel">
+                <h3 class="menu-title">Navigation</h3>
+                <ul class="menu-links">
+                    <li><a href="{{ url_for('profile_overview') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('profile_editor') }}">User Profile</a></li>
+                    <li><a href="{{ url_for('advisory_channel', alert_type='not_implemented.html', message='The `Wire Transfer` feature is not implemented yet.') }}">Wire Transfer</a></li>
+                    <li><a href="{{ url_for('account_snapshot') }}">Account Snapshot</a></li>
+                    <li><a href="{{ url_for('close_access_gateway') }}">Sign Out</a></li>
+                </ul>
+            </aside>
+
+            <section class="surface">
+                <div class="title-with-badge">
+                    <h2>Projection Inputs</h2>
+                    <span class="chip">Analytics</span>
+                </div>
+                <p>Your current ledger balance is <strong>{{ account_balance }}</strong>.</p>
+                <p>The statement cycle window is <strong>{{ statement_cycle_months }}</strong> months.</p>
+                <p>The configured monthly spend is <strong>{{ avg_monthly_spend }}</strong>.</p>
+
+                <button id="calc_projection" class="cta-btn">Compute projected total and delta</button>
+                <p id="projection_message" class="calc-result"></p>
+            </section>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/jquery.min.js') }}"></script>
+    <script>
+        $(document).ready(function() {
+            $('#calc_projection').click(function() {
+                var currentBalance = {{ account_balance }};
+                var cycleMonths = {{ statement_cycle_months }};
+                var monthlySpend = {{ avg_monthly_spend }};
+
+                $.ajax({
+                    url: "{{ url_for('account_forecast_feed') }}",
+                    type: 'GET',
+                    data: {
+                        ledger_balance: currentBalance,
+                        spend: monthlySpend,
+                        cycles: cycleMonths
+                    },
+                    success: function(data) {
+                        const responseObject = JSON.parse(data);
+                        var projectedTotal = responseObject.projected_total;
+                        var projectedDelta = parseFloat(responseObject.projected_total) - parseFloat(responseObject.ledger_balance);
+
+                        $('#projection_message').text(
+                            'The projected total spend is ' + projectedTotal +
+                            ', with a delta of ' + projectedDelta + ' from the current balance.'
+                        );
+                    },
+                    error: function(xhr, status, error) {
+                        console.log('Error:', error);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

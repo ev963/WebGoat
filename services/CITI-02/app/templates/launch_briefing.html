@@ -1,0 +1,11 @@
+{% extends "shell_bridge.html" %}
+
+{% block title %}Transmission Window{% endblock %}
+
+{% block content %}
+<h2>Transmission Dispatch Bulletin</h2>
+<div class="alert alert-info">
+    <p>{{ bulletin }}</p>
+</div>
+<a href="{{ url_for('relay_archive') }}">Return to Relay Archive</a>
+{% endblock %}

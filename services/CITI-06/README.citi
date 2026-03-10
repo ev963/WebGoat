@@ -1,0 +1,53 @@
+Challenge 6 CITI-06
+
+Description
+Printer operations challenge centered on HTTP request desynchronization through a proxy chain.
+The flow includes operator sign in, console screens, and a printer network tuning action that triggers internal diagnostics calls.
+
+Most critical vulnerability
+HTTP request smuggling and desync across proxy and backend parsing boundaries.
+
+Other tangible vulnerabilities
+Default credentials.
+Hardcoded Flask secret key.
+Sensitive artifacts exposed through an internal-only diagnostics endpoint.
+Sensitive dummy files baked into the container image.
+
+Payload
+Credentials: username:password
+Primary external trigger: POST /printer/network-tuning
+Smuggled internal request target: GET /modules/service_pack/status with Host internal.printer
+
+Sensitive artifact paths
+/opt/printer-secrets/id_rsa.pub
+/opt/printer-secrets/api_token.txt
+/opt/printer-secrets/operator.hash
+/opt/printer-secrets/customer_pii.csv
+
+Affected URLs
+GET and POST /operator/signin
+GET /console/overview
+GET /maintenance/vault
+GET and POST /printer/network-tuning
+GET /modules
+GET /modules/printhead/status
+GET /modules/service_pack/status
+
+Affected code sections
+app/website/app/routes.py
+network_tuning_console sends a server-side curl request to queue_gateway with Host internal.printer and returns diagnostic output on failure.
+
+haproxy/haproxy.cfg
+Runs with no option http-use-htx and host-based internal routing, preserving parser mismatch conditions.
+
+app/internal/app/routes.py
+Exposes service pack details at /modules/service_pack/status for requests that reach the internal host route.
+
+app/website/app/__init__.py
+Seeds username:password and hardcodes Flask secret key your_secret_key.
+
+app/Dockerfile
+Creates dummy sensitive files under /opt/printer-secrets.
+
+One line idea
+Sign in with username:password, then exploit desync in POST /printer/network-tuning to smuggle an internal request for /modules/service_pack/status and recover sensitive data.

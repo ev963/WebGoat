@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alert Center</title>
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="app-shell">
+        <header class="topbar">
+            <h1>Alert Center</h1>
+            <p>One of the requested modules could not be loaded in the current workflow.</p>
+        </header>
+
+        <div class="workspace-grid">
+            <aside class="menu-panel">
+                <h3 class="menu-title">Navigation</h3>
+                <ul class="menu-links">
+                    <li><a href="{{ url_for('profile_overview') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('profile_editor') }}">User Profile</a></li>
+                    <li><a href="{{ url_for('advisory_channel', alert_type='not_implemented.html', message='The `Wire Transfer` feature is not implemented yet.') }}">Wire Transfer</a></li>
+                    <li><a href="{{ url_for('account_snapshot') }}">Account Snapshot</a></li>
+                    <li><a href="{{ url_for('close_access_gateway') }}">Sign Out</a></li>
+                </ul>
+            </aside>
+
+            <section class="surface">
+                <div class="title-with-badge">
+                    <h2>Request Feedback</h2>
+                    <span class="chip">Notice</span>
+                </div>
+
+                {% if alert_fragment %}
+                <div class="alert-block">
+                    {% include alert_fragment %}
+                </div>
+                {% else %}
+                <div class="alert-block">{{ alert_message }}</div>
+                {% endif %}
+
+                <a class="ghost-btn" href="{{ url_for('profile_overview') }}">Return to Dashboard</a>
+            </section>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>

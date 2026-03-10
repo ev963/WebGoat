@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CITI-10 Temperature Program</title>
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .container-fluid {
+            padding: 0;
+        }
+        .sidebar {
+            background-color: #111827;
+            border-right: 3px solid #22d3ee;
+            min-height: 100vh;
+            padding: 24px;
+        }
+        .nav-link {
+            color: #22d3ee;
+            border: 1px solid #22d3ee;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .content {
+            padding: 28px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-3 sidebar">
+                <h4>CITI-10 Thermostat</h4>
+                <ul class="nav flex-column mt-3">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('climate_hub') }}">Climate Hub</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('climate_schedule') }}">Temperature Program</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('maintenance_archive') }}">Maintenance Archive</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('portal_exit') }}">Sign Out</a></li>
+                </ul>
+            </div>
+            <div class="col-md-9">
+                <div class="content">
+                    <h1>Temperature Program</h1>
+                    <form method="POST">
+                        <div class="form-group mb-3">
+                            <label for="zone_name">Zone Name</label>
+                            <input type="text" class="form-control" id="zone_name" placeholder="North Tower">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="setpoint">Setpoint C</label>
+                            <input type="text" class="form-control" id="setpoint" placeholder="22">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="fan_mode">Fan Mode</label>
+                            <select class="form-control" id="fan_mode">
+                                <option>Auto</option>
+                                <option>Low</option>
+                                <option>High</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-info w-100">Apply Program</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if error_message %}
+    <div class="container mt-3">
+        <div class="alert alert-warning">{{ error_message }}</div>
+    </div>
+    {% endif %}
+</body>
+</html>

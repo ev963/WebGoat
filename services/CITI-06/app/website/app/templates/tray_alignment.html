@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CITI-06 Network Tuning</title>
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <style>
+        body {
+            background-color: #121417;
+            color: #edf1f5;
+        }
+        .sidebar {
+            min-height: 100vh;
+            padding: 22px;
+            background-color: #1b2129;
+            border-right: 2px solid #3f9de8;
+        }
+        .nav-link {
+            color: #83cdff;
+            border: 1px solid #3f9de8;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            padding: 10px 14px;
+        }
+        .nav-link:hover {
+            color: #d9f0ff;
+            background-color: #243243;
+        }
+        .content {
+            padding: 24px;
+        }
+        .btn-primary {
+            background-color: #3f9de8;
+            border-color: #3f9de8;
+        }
+        .btn-primary:hover {
+            background-color: #2f86c9;
+            border-color: #2f86c9;
+        }
+        .form-control {
+            background-color: #222b35;
+            color: #edf1f5;
+            border-color: #3b4b5f;
+        }
+        .form-control:focus {
+            background-color: #222b35;
+            color: #edf1f5;
+            border-color: #5ca8e7;
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-3 sidebar">
+                <h3 style="color: #83cdff;">Printer Operations Console</h3>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('printer_overview') }}">Overview</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('network_tuning_console') }}">Network Tuning</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('maintenance_vault') }}">Maintenance Vault</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('operator_sign_out') }}">Sign Out</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="col-md-9 content">
+                <h1>Printer Network Tuning</h1>
+                <p>Update spool timeout and preferred queue profile for maintenance windows.</p>
+                <form method="POST">
+                    <div class="form-group">
+                        <label for="queue_profile">Queue Profile</label>
+                        <input type="text" class="form-control" id="queue_profile" placeholder="Primary queue profile">
+                    </div>
+                    <div class="form-group mt-2">
+                        <label for="spool_timeout">Spool Timeout (ms)</label>
+                        <input type="text" class="form-control" id="spool_timeout" placeholder="1500">
+                    </div>
+                    <div class="form-group mt-2">
+                        <label for="transport_mode">Transport Mode</label>
+                        <select class="form-control" id="transport_mode">
+                            <option>Auto</option>
+                            <option>LAN</option>
+                            <option>Fallback Relay</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-3">Apply Tuning</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {% if error_message %}
+    <div class="modal fade" id="diagnosticModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content" style="background-color: #1b2129;">
+                <div class="modal-header">
+                    <h5 class="modal-title">Diagnostics Error</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background-color: transparent; border: none;">
+                        <span aria-hidden="true" style="color: white;">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    {{ error_message }}
+                    <hr>
+                    <div class="overflow-auto" style="max-height: 40vh;">
+                        <pre style="color: white;">{{ error_response }}</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/jquery-3.5.1.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/bootstrap.min.js') }}"></script>
+    <script>
+        $(document).ready(function() {
+            $("#diagnosticModal").modal("show");
+        });
+    </script>
+    {% endif %}
+</body>
+</html>

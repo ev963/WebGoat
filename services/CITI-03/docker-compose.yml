@@ -1,0 +1,27 @@
+services:
+  citi03-db:
+    build: ./mysql
+    platform: linux/amd64
+    expose:
+      - 3306:3306
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--password=loan_calculator", "-u", "root"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+
+  citi03-profile-web:
+    build:
+      context: ./app
+      args:
+        - FLAG
+    depends_on:
+      citi03-db:
+        condition: service_healthy
+    ports:
+      - 80
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/"]
+      timeout: 1s
+      retries: 5
+      interval: 10s

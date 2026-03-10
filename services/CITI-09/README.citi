@@ -1,0 +1,48 @@
+Challenge 9 CITI-09
+
+Description
+Climate operations forecasting challenge focused on server-side template rendering and dynamic thermal window views.
+The application exposes profile updates, an output forecast payload, and a thermal planner renderer.
+
+Most critical vulnerability
+Server-side template injection in the thermal planner route due to direct string interpolation before render_template_string.
+
+Other tangible vulnerabilities
+Default credentials remain enabled.
+Weak character blacklist based input filtering in thermal window parameter.
+Sensitive dummy files baked into the container image.
+
+Payload
+Credentials: username:password
+Entry: /entry/gate
+Trigger path: /command/thermal-grid?window=...
+
+Sensitive artifact paths
+/opt/citi09-secrets/ops_id_ed25519.pub
+/opt/citi09-secrets/forecast_api_key.txt
+/opt/citi09-secrets/operator.hash
+/opt/citi09-secrets/contact_snapshot.csv
+
+Affected URLs
+GET and POST /entry/gate
+GET /command/bridge
+GET and POST /command/operator
+GET /command/program
+GET /command/forecast
+GET /command/thermal-grid
+
+Affected code sections
+app/website/app/__init__.py
+Seeds default credentials username:password and climate profile defaults.
+
+app/website/app/routes.py
+thermal_grid builds a template with untrusted window data injected into Jinja syntax.
+
+app/website/app/routes.py
+climate_forecast renders a dynamic template payload with render_template_string.
+
+app/Dockerfile
+Creates dummy sensitive files under /opt/citi09-secrets.
+
+One line idea
+Sign in with username:password and abuse /command/thermal-grid?window=... to influence server-side template rendering in the planner view.

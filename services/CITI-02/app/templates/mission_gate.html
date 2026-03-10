@@ -1,0 +1,32 @@
+{% extends "shell_bridge.html" %}
+
+{% block title %}Mission Console Login{% endblock %}
+
+{% block content %}
+<h2>Mission Beacon Gateway</h2>
+<p class="text-muted">Authenticate as a mission specialist to manage deep-space transmission schedules.</p>
+
+<form method="POST" action="{{ url_for('signal_gate') }}">
+    <div class="form-group">
+        <label for="mission_id">Mission ID</label>
+        <input type="text" id="mission_id" name="mission_id" class="form-control" required>
+    </div>
+    <div class="form-group">
+        <label for="security_phrase">Security Phrase</label>
+        <input type="password" id="security_phrase" name="security_phrase" class="form-control" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Authorize Console</button>
+</form>
+
+{% with messages = get_flashed_messages() %}
+    {% if messages %}
+        <div class="alert alert-danger mt-3">
+            <ul class="mb-0">
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+{% endwith %}
+{% endblock %}

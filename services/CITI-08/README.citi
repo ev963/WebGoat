@@ -1,0 +1,49 @@
+Challenge 8 CITI-08
+
+Description
+Music playlist saving challenge focused on client-side playlist persistence.
+The app stores playlist entries in a cookie and reloads them for each request.
+
+Most critical vulnerability
+Insecure deserialization with pickle.loads on attacker-controlled cookie data.
+
+Other tangible vulnerabilities
+No integrity protection on serialized playlist cookie.
+No signature or validation before deserialization.
+Sensitive dummy files baked into the container image.
+
+Payload
+Cookie target: playlist_cache
+Flow:
+1. Open /studio to seed cookies.
+2. Replace playlist_cache with crafted base64 pickle payload.
+3. Trigger deserialization by opening /studio or /library/save.
+
+Sensitive artifact paths
+/opt/citi08-secrets/service_id_rsa.pub
+/opt/citi08-secrets/stream_api_key.txt
+/opt/citi08-secrets/producer.hash
+/opt/citi08-secrets/listener_pii.csv
+
+Affected URLs
+GET /
+GET /studio
+GET and POST /library/save
+GET /library/drop
+GET /studio/info
+
+Affected code sections
+app/website/app/routes.py
+_decode_playlist_payload decodes the playlist cookie and calls pickle.loads on untrusted input.
+
+app/website/app/routes.py
+playlist_hub and save_track deserialize playlist_cache directly from request cookies.
+
+app/website/app/routes.py
+drop_track deserializes cookie content before mutation and response generation.
+
+app/Dockerfile
+Creates dummy sensitive files under /opt/citi08-secrets.
+
+One line idea
+Seed a normal session, overwrite playlist_cache with malicious pickle bytes, then hit /studio to execute the deserialization path.

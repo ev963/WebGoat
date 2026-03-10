@@ -1,0 +1,40 @@
+services:
+  citapi_gateway:
+    build: 
+      context: ./nginx
+    depends_on:
+      citapi_core:
+        condition: service_healthy
+      catalog_api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:80/healthcheck"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    ports:
+      - 80
+      - 8081
+
+  citapi_core:
+    build: 
+      context: ./app
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/healthcheck"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    expose:
+      - 8080
+
+  catalog_api:
+    build: 
+      context: ./api
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8081/healthcheck"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    expose:
+      - 8081
+

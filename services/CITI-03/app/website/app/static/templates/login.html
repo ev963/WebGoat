@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CITI-03 Access Portal</title>
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="topbar app-shell">
+        <h1>CITI-03 Bank Profile Portal</h1>
+        <p>Sign in to manage your customer profile and account projection overview.</p>
+    </div>
+
+    <section class="login-stage">
+        <article class="hero-pane">
+            <h2>Secure User Profile Workspace</h2>
+            <p>Review account balance settings, update customer details, and preview statement projections from one dashboard.</p>
+            <ul class="hero-list">
+                <li>Profile management with portrait upload support</li>
+                <li>Account snapshot with monthly and long-term projections</li>
+                <li>Advisory panel for unavailable modules</li>
+            </ul>
+        </article>
+
+        <article class="auth-pane">
+            <h3>Authenticate</h3>
+            <p class="muted">Use your profile credentials to continue.</p>
+            <form class="focus-form" id="entryForm" action="{{ url_for('access_gateway') }}" method="post">
+                <div class="field">
+                    <label for="auth_user">User ID</label>
+                    <input type="text" id="auth_user" name="username" required>
+                </div>
+                <div class="field">
+                    <label for="auth_secret">Passphrase</label>
+                    <input type="password" id="auth_secret" name="password" required>
+                </div>
+                <button type="submit" class="cta-btn">Enter Workspace</button>
+            </form>
+            {% if error %}
+            <div class="danger-strip">{{ error }}</div>
+            {% endif %}
+        </article>
+    </section>
+
+    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>

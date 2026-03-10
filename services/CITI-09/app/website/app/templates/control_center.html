@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CITI-09 Command Bridge</title>
+    <link href="{{ prefixed_url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ prefixed_url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-between mt-5">
+            <div class="col-md-9">
+                <h2>Welcome {{ operator.name }} {{ operator.lastname }}</h2>
+                <p>Monitor climate controls, thermal programs, and projected energy use.</p>
+                <ul>
+                    <li>Target temperature: {{ operator.target_temp_c }} C</li>
+                    <li>Window horizon: {{ operator.window_hours }} hours</li>
+                    <li>Average draw: {{ operator.avg_power_draw }} kW</li>
+                </ul>
+            </div>
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Navigation</h5>
+                        <ul class="list-group">
+                            <li class="list-group-item"><a href="{{ prefixed_url_for('command_bridge') }}">Command Bridge</a></li>
+                            <li class="list-group-item"><a href="{{ prefixed_url_for('operator_console') }}">Operator Console</a></li>
+                            <li class="list-group-item"><a href="{{ prefixed_url_for('thermal_program') }}">Thermal Program</a></li>
+                            <li class="list-group-item"><a href="{{ prefixed_url_for('exit_gate') }}">Sign Out</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="{{ prefixed_url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>

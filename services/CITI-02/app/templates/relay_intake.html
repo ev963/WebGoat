@@ -1,0 +1,31 @@
+{% extends "shell_bridge.html" %}
+
+{% block title %}Queue Relay{% endblock %}
+
+{% block content %}
+<h2>Queue Deep-Space Relay</h2>
+<p class="text-muted">Register a spacecraft transmission profile for the current shift.</p>
+
+<form method="POST" action="{{ url_for('relay_intake') }}">
+    <div class="form-group">
+        <label for="target_vehicle">Target Spacecraft Name</label>
+        <input type="text" id="target_vehicle" name="target_vehicle" class="form-control" required>
+    </div>
+    <div class="form-group">
+        <label for="uplink_channel">Relay Channel Identifier</label>
+        <input
+            type="text"
+            id="uplink_channel"
+            name="uplink_channel"
+            class="form-control"
+            placeholder="Any channel format (relay name, frequency tag, address, etc.)"
+            required
+        >
+    </div>
+    <div class="form-group">
+        <label for="payload_mass">Message Payload Size (Units)</label>
+        <input type="number" id="payload_mass" name="payload_mass" class="form-control" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Queue Transmission</button>
+</form>
+{% endblock %}

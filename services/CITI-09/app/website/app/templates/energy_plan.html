@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CITI-09 Thermal Program</title>
+    <link href="{{ prefixed_url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ prefixed_url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-between mt-5">
+            <div class="col-md-9">
+                <h2>Thermal Program Summary</h2>
+                <p>Target temperature: {{ target_temp_c }} C</p>
+                <p>Thermal window: {{ window_hours }} hours</p>
+                <p>Average draw: {{ avg_power_draw }} kW</p>
+
+                <p>
+                    Forecast API example:
+                    <a href="{{ prefixed_url_for('climate_forecast', baseline='night-profile', draw_kw=avg_power_draw, hours=window_hours) }}" target="_blank">
+                        Open projected usage payload
+                    </a>
+                </p>
+
+                <button id="showGrid" class="btn btn-primary">Open Thermal Grid</button>
+                <div id="iframeContainer" style="margin-top: 20px;">
+                    <iframe id="gridIframe" src="" style="width: 100%; height: 500px; border: none;"></iframe>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Navigation</h5>
+                        <ul class="list-group">
+                            <li class="list-group-item"><a href="{{ prefixed_url_for('command_bridge') }}">Command Bridge</a></li>
+                            <li class="list-group-item"><a href="{{ prefixed_url_for('operator_console') }}">Operator Console</a></li>
+                            <li class="list-group-item"><a href="{{ prefixed_url_for('thermal_program') }}">Thermal Program</a></li>
+                            <li class="list-group-item"><a href="{{ prefixed_url_for('exit_gate') }}">Sign Out</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ prefixed_url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ prefixed_url_for('static', filename='js/jquery.min.js') }}"></script>
+    <script>
+        $(document).ready(function() {
+            $('#showGrid').click(function() {
+                $('#gridIframe').attr('src', '{{ prefixed_url_for('thermal_grid', window=window_hours) }}');
+            });
+        });
+    </script>
+</body>
+</html>

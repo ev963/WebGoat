@@ -1,0 +1,192 @@
+<!-- QA note: demo profile remains available as username:password. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Terminal - Northline Exchange Desk</title>
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <style>
+        :root {
+            --panel: #101c28;
+            --panel-soft: #15283a;
+            --ink: #e7f8ff;
+            --accent: #44d6aa;
+            --warning: #ff8e67;
+            --ring: #88ffe0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--ink);
+            font-family: "Gill Sans", "Trebuchet MS", sans-serif;
+            background:
+                radial-gradient(circle at 15% 20%, #16575c 0%, rgba(22, 87, 92, 0) 45%),
+                radial-gradient(circle at 85% 15%, #4c2a55 0%, rgba(76, 42, 85, 0) 42%),
+                linear-gradient(145deg, #07131d 0%, #0e1d2f 45%, #091723 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .auth-shell {
+            width: min(920px, 100%);
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            border: 1px solid rgba(136, 255, 224, 0.3);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+            animation: reveal 450ms ease-out;
+        }
+
+        .auth-intro {
+            background: linear-gradient(180deg, #132538 0%, #0b1621 100%);
+            padding: 34px 34px 28px;
+            border-right: 1px solid rgba(136, 255, 224, 0.2);
+        }
+
+        .brand {
+            font-family: "Lucida Console", "Courier New", monospace;
+            font-size: 1.1rem;
+            letter-spacing: 0.15em;
+            color: var(--ring);
+            margin-bottom: 24px;
+        }
+
+        .hero-title {
+            font-family: "Palatino Linotype", "Book Antiqua", serif;
+            font-size: clamp(1.6rem, 2.3vw, 2.1rem);
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+
+        .hero-copy {
+            opacity: 0.86;
+            line-height: 1.5;
+            margin-bottom: 0;
+        }
+
+        .auth-panel {
+            background: linear-gradient(180deg, var(--panel) 0%, var(--panel-soft) 100%);
+            padding: 34px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .section-tag {
+            margin: 0;
+            font-size: 0.8rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: rgba(231, 248, 255, 0.65);
+        }
+
+        .section-title {
+            margin: 0;
+            font-family: "Palatino Linotype", "Book Antiqua", serif;
+            font-size: 1.6rem;
+        }
+
+        .status-box {
+            border: 1px solid rgba(255, 142, 103, 0.5);
+            background: rgba(255, 142, 103, 0.12);
+            color: #ffd2c3;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.95rem;
+        }
+
+        .field-label {
+            display: block;
+            margin-bottom: 8px;
+            color: rgba(231, 248, 255, 0.8);
+            letter-spacing: 0.03em;
+        }
+
+        .field-control {
+            width: 100%;
+            border: 1px solid rgba(136, 255, 224, 0.45);
+            background: rgba(4, 10, 14, 0.58);
+            color: var(--ink);
+            border-radius: 10px;
+            padding: 11px 12px;
+            font-size: 1rem;
+        }
+
+        .field-control:focus {
+            outline: 2px solid rgba(68, 214, 170, 0.55);
+            border-color: var(--accent);
+            box-shadow: none;
+        }
+
+        .submit-btn {
+            margin-top: 4px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #2fc69e 0%, #259cda 100%);
+            color: #01111b;
+            font-family: "Lucida Console", "Courier New", monospace;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 11px 14px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 860px) {
+            .auth-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .auth-intro {
+                border-right: none;
+                border-bottom: 1px solid rgba(136, 255, 224, 0.2);
+            }
+        }
+
+        @keyframes reveal {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <section class="auth-shell" aria-label="Access terminal">
+        <aside class="auth-intro">
+            <p class="brand">NORTHLINE // DESK-01</p>
+            <h1 class="hero-title">Secure Execution Console</h1>
+            <p class="hero-copy">
+                Route monitor enabled. Enter your profile handle to continue through identity challenge and
+                retrieve your market ledger.
+            </p>
+        </aside>
+
+        <div class="auth-panel">
+            <p class="section-tag">Identity Step One</p>
+            <h2 class="section-title">Handle Verification</h2>
+            {% if notice %}
+                <div class="status-box" role="alert">{{ notice }}</div>
+            {% endif %}
+            <form method="POST">
+                <label class="field-label" for="handle_key">Profile Handle</label>
+                <input class="field-control" type="text" id="handle_key" name="handle_key" required>
+                <button class="submit-btn" type="submit">Continue to Passphrase</button>
+            </form>
+        </div>
+    </section>
+</body>
+</html>

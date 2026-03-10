@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CITI-06 Printer Console</title>
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <style>
+        body {
+            background-color: #13161a;
+            color: #f3f5f7;
+        }
+        .signin-panel {
+            max-width: 340px;
+            margin: 96px auto;
+            padding: 24px;
+            border: 1px solid #3f9de8;
+            border-radius: 12px;
+            background-color: #1d232b;
+        }
+        .console-title {
+            color: #7cc8ff;
+            margin-bottom: 18px;
+            text-align: center;
+            font-weight: 600;
+        }
+        .printer-mark {
+            display: block;
+            margin: 0 auto 16px auto;
+            color: #7cc8ff;
+        }
+        .btn-primary {
+            background-color: #3f9de8;
+            border-color: #3f9de8;
+        }
+        .btn-primary:hover {
+            background-color: #2f86c9;
+            border-color: #2f86c9;
+        }
+        .error-message {
+            color: #ff8f8f;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="signin-panel">
+        <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" fill="currentColor" class="printer-mark bi bi-printer" viewBox="0 0 16 16">
+            <path d="M2 7a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1v1a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-1V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v3zm2-3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3H4zm8 10v1H4v-1zm-9-1H2a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v-2H3z"/>
+            <path d="M5 9.5a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1z"/>
+        </svg>
+        <h2 class="console-title">Printer Operations Console</h2>
+
+        {% if error %}
+            <div class="error-message">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('operator_sign_in') }}">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" class="form-control" id="username" name="username" required>
+            </div>
+            <div class="form-group mt-2">
+                <label for="password">Password</label>
+                <input type="password" class="form-control" id="password" name="password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block mt-3">Sign In</button>
+        </form>
+    </div>
+</body>
+</html>

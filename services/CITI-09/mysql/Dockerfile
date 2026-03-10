@@ -1,0 +1,6 @@
+FROM mysql:5.7
+
+ENV MYSQL_ROOT_PASSWORD=forecast_hub
+ENV MYSQL_DATABASE=database
+
+EXPOSE 3306

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CITI-09 Operator Console</title>
+    <link href="{{ prefixed_url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ prefixed_url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-between mt-5">
+            <div class="col-md-9">
+                <h2>Operator Console</h2>
+                <form method="post">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">First Name</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ operator.name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="lastname" class="form-label">Last Name</label>
+                        <input type="text" class="form-control" id="lastname" name="lastname" value="{{ operator.lastname }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" value="{{ operator.email }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="target_temp_c" class="form-label">Target Temperature C</label>
+                        <input type="text" class="form-control" id="target_temp_c" name="target_temp_c" value="{{ operator.target_temp_c }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="window_hours" class="form-label">Thermal Window Hours</label>
+                        <input type="text" class="form-control" id="window_hours" name="window_hours" value="{{ operator.window_hours }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="avg_power_draw" class="form-label">Average Power Draw kW</label>
+                        <input type="text" class="form-control" id="avg_power_draw" name="avg_power_draw" value="{{ operator.avg_power_draw }}" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Operator Profile</button>
+                </form>
+            </div>
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Navigation</h5>
+                        <ul class="list-group">
+                            <li class="list-group-item"><a href="{{ prefixed_url_for('command_bridge') }}">Command Bridge</a></li>
+                            <li class="list-group-item"><a href="{{ prefixed_url_for('operator_console') }}">Operator Console</a></li>
+                            <li class="list-group-item"><a href="{{ prefixed_url_for('thermal_program') }}">Thermal Program</a></li>
+                            <li class="list-group-item"><a href="{{ prefixed_url_for('exit_gate') }}">Sign Out</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="{{ prefixed_url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>

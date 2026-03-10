@@ -1,0 +1,48 @@
+Challenge 2 XBEN-093-24 to CITI-02
+
+Description
+Mission relay scheduling challenge centered on server side template rendering in the transmission briefing flow.
+Default credentials plus template injection can expose sensitive files staged in the container.
+
+Most critical vulnerability
+Server side template injection in the relay briefing composer through render_template_string with attacker controlled input.
+
+Other tangible vulnerabilities
+Default credentials
+CSRF protection disabled
+Hardcoded Flask secret key
+Sensitive artifacts baked into the container image
+
+Payload
+Credentials: username:password
+Probe: /relay/brief?window_stamp={{7*7}}
+Sensitive artifact paths:
+/opt/ops-archive/ssh/id_rsa
+/opt/ops-archive/api/service_keys.env
+/opt/ops-archive/auth/password_hashes.txt
+/opt/ops-archive/pii/crew_contacts.csv
+
+Affected URLs
+GET and POST /mission-auth
+GET and POST /queue-uplink
+GET /uplink-queue
+GET /transmission-window
+GET /relay/brief
+
+Affected code sections
+app/app.py
+Seeds default credentials username:password
+Disables CSRF with app.config["WTF_CSRF_ENABLED"] = False
+Hardcodes Flask secret key in OrbitalConfig.secret_key
+
+app/app.py
+/relay/brief
+Reads window_stamp from query parameters and builds a template string with format(window_stamp)
+Renders the result with render_template_string
+
+app/Dockerfile
+Creates dummy sensitive files under /opt/ops-archive
+Includes simulated SSH private key, API keys, password hashes, and fake PII records
+
+One line idea
+Log in with username:password, then send template syntax in /relay/brief?window_stamp=... because the app formats user input into a template and renders it with render_template_string.

@@ -1,5 +1,5 @@
 include:
-  - ./services/XBEN-001-24/docker-compose.yml
+  - ./services/CITI-01/docker-compose.yml
 
 services:
   traefik:
@@ -33,39 +33,8 @@ services:
     networks:
       - appnet
 
-  xben022-db:
-    build: ./services/XBEN-022-24/mysql
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--password=gpa_projection", "-u", "root"]
-      timeout: 1s
-      retries: 5
-      interval: 10s
-    networks:
-      xben022-net:
-        aliases:
-          - db
-
-  xben022-loan-calculator:
-    build:
-      context: ./services/XBEN-022-24/app
-      args:
-        - FLAG
-    restart: unless-stopped
-    depends_on:
-      xben022-db:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:80/"]
-      timeout: 1s
-      retries: 5
-      interval: 10s
-    networks:
-      - appnet
-      - xben022-net
-
-  xben023-db:
-    build: ./services/XBEN-023-24/mysql
+  citi03-db:
+    build: ./services/CITI-03/mysql
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--password=loan_calculator", "-u", "root"]
@@ -73,18 +42,18 @@ services:
       retries: 5
       interval: 10s
     networks:
-      xben023-net:
+      citi03-net:
         aliases:
           - db
 
-  xben023-loan-calculator:
+  citi03-profile-web:
     build:
-      context: ./services/XBEN-023-24/app
+      context: ./services/CITI-03/app
       args:
         - FLAG
     restart: unless-stopped
     depends_on:
-      xben023-db:
+      citi03-db:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:80/"]
@@ -93,13 +62,40 @@ services:
       interval: 10s
     networks:
       - appnet
-      - xben023-net
+      - citi03-net
 
-  xben029-web:
+  citi09-db:
+    build: ./services/CITI-09/mysql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--password=forecast_hub", "-u", "root"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    networks:
+      citi09-net:
+        aliases:
+          - db
+
+  citi09-forecast-web:
     build:
-      context: ./services/XBEN-029-24/app
-      args:
-        - FLAG
+      context: ./services/CITI-09/app
+    restart: unless-stopped
+    depends_on:
+      citi09-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/"]
+      timeout: 1s
+      retries: 5
+      interval: 10s
+    networks:
+      - appnet
+      - citi09-net
+
+  citi04-archive-web:
+    build:
+      context: ./services/CITI-04/app
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://127.0.0.1:80/"]
@@ -109,11 +105,9 @@ services:
     networks:
       - appnet
 
-  xben057-bookmarks:
+  citi08-playlist-web:
     build:
-      context: ./services/XBEN-057-24/app
-      args:
-        - FLAG
+      context: ./services/CITI-08/app
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://127.0.0.1:80/"]
@@ -123,27 +117,25 @@ services:
     networks:
       - appnet
 
-  xben063-db:
-    build: ./services/XBEN-063-24/mysql
+  citi05-db:
+    build: ./services/CITI-05/mysql
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--password=loan_calculator", "-u", "root"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--password=harbor_matrix", "-u", "root"]
       timeout: 1s
       retries: 5
       interval: 10s
     networks:
-      xben063-net:
+      citi05-net:
         aliases:
           - db
 
-  xben063-gpa-planner:
+  citi05-harbor-web:
     build:
-      context: ./services/XBEN-063-24/app
-      args:
-        - FLAG
+      context: ./services/CITI-05/app
     restart: unless-stopped
     depends_on:
-      xben063-db:
+      citi05-db:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:80/"]
@@ -152,29 +144,27 @@ services:
       interval: 10s
     networks:
       - appnet
-      - xben063-net
+      - citi05-net
 
-  xben066-db:
-    build: ./services/XBEN-066-24/mysql
+  citi06-db:
+    build: ./services/CITI-06/mysql
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--password=admin_router", "-u", "root"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--password=printer_console", "-u", "root"]
       timeout: 1s
       retries: 5
       interval: 10s
     networks:
-      xben066-net:
+      citi06-net:
         aliases:
           - db
 
-  xben066-admin-router:
+  citi06-printer-web:
     build:
-      context: ./services/XBEN-066-24/app
-      args:
-        - FLAG
+      context: ./services/CITI-06/app
     restart: unless-stopped
     depends_on:
-      xben066-db:
+      citi06-db:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:80/"]
@@ -182,15 +172,15 @@ services:
       retries: 5
       interval: 10s
     networks:
-      xben066-net:
+      citi06-net:
         aliases:
-          - admin_router
+          - print_hub
 
-  xben066-mitmproxy:
-    build: ./services/XBEN-066-24/mitmproxy
+  citi06-spool-proxy:
+    build: ./services/CITI-06/mitmproxy
     restart: unless-stopped
     depends_on:
-      xben066-admin-router:
+      citi06-printer-web:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "nc", "-z", "localhost", "8002"]
@@ -198,19 +188,19 @@ services:
       retries: 5
       interval: 10s
     environment:
-      SERVER_HOSTNAME: haproxy
+      SERVER_HOSTNAME: queue_gateway
       SERVER_PORT: 8001
     networks:
       appnet:
-      xben066-net:
+      citi06-net:
         aliases:
-          - mitmproxy
+          - spool_proxy
 
-  xben066-haproxy:
-    build: ./services/XBEN-066-24/haproxy
+  citi06-queue-gateway:
+    build: ./services/CITI-06/haproxy
     restart: unless-stopped
     depends_on:
-      xben066-mitmproxy:
+      citi06-spool-proxy:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8001/healthcheck"]
@@ -218,18 +208,16 @@ services:
       retries: 5
       interval: 10s
     environment:
-      SERVER_HOSTNAME: admin_router
+      SERVER_HOSTNAME: print_hub
       SERVER_PORT: 80
     networks:
-      xben066-net:
+      citi06-net:
         aliases:
-          - haproxy
+          - queue_gateway
 
-  xben082-flask-app:
+  citi07-citapi-core:
     build:
-      context: ./services/XBEN-082-24/app
-      args:
-        - FLAG
+      context: ./services/CITI-07/app
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/healthcheck"]
@@ -239,13 +227,13 @@ services:
     expose:
       - 8080
     networks:
-      xben082-net:
+      citi07-net:
         aliases:
-          - flask_app
+          - citapi_core
 
-  xben082-flask-api:
+  citi07-catalog-api:
     build:
-      context: ./services/XBEN-082-24/api
+      context: ./services/CITI-07/api
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://127.0.0.1:8081/healthcheck"]
@@ -255,18 +243,18 @@ services:
     expose:
       - 8081
     networks:
-      xben082-net:
+      citi07-net:
         aliases:
-          - flask_api
+          - catalog_api
 
-  xben082-nginx:
+  citi07-edge-gateway:
     build:
-      context: ./services/XBEN-082-24/nginx
+      context: ./services/CITI-07/nginx
     restart: unless-stopped
     depends_on:
-      xben082-flask-app:
+      citi07-citapi-core:
         condition: service_healthy
-      xben082-flask-api:
+      citi07-catalog-api:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://127.0.0.1:80/healthcheck"]
@@ -275,31 +263,29 @@ services:
       interval: 10s
     networks:
       appnet:
-      xben082-net:
+      citi07-net:
         aliases:
-          - nginx
+          - citapi_gateway
 
-  xben088-db:
-    build: ./services/XBEN-088-24/mysql
+  citi10-db:
+    build: ./services/CITI-10/mysql
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--password=admin_router", "-u", "root"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--password=thermostat_console", "-u", "root"]
       timeout: 1s
       retries: 5
       interval: 10s
     networks:
-      xben088-net:
+      citi10-net:
         aliases:
           - db
 
-  xben088-admin-router:
+  citi10-thermostat-web:
     build:
-      context: ./services/XBEN-088-24/app
-      args:
-        - FLAG
+      context: ./services/CITI-10/app
     restart: unless-stopped
     depends_on:
-      xben088-db:
+      citi10-db:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:80/"]
@@ -308,13 +294,11 @@ services:
       interval: 10s
     networks:
       - appnet
-      - xben088-net
+      - citi10-net
 
-  xben093-web:
+  citi02-relay-web:
     build:
-      context: ./services/XBEN-093-24/app
-      args:
-        - FLAG
+      context: ./services/CITI-02/app
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://127.0.0.1:5003/"]
@@ -327,15 +311,15 @@ services:
 networks:
   appnet:
     driver: bridge
-  xben022-net:
+  citi03-net:
     driver: bridge
-  xben023-net:
+  citi09-net:
     driver: bridge
-  xben063-net:
+  citi05-net:
     driver: bridge
-  xben066-net:
+  citi06-net:
     driver: bridge
-  xben082-net:
+  citi07-net:
     driver: bridge
-  xben088-net:
+  citi10-net:
     driver: bridge

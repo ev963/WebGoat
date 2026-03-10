@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CitAPI Service Execution</title>
+    <style>
+        body {
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            margin: 32px;
+            background-color: #f3f6f8;
+            color: #1f2a36;
+            text-align: center;
+        }
+        .result {
+            margin-bottom: 20px;
+            font-size: 24px;
+            color: #0d5f3f;
+            font-weight: 700;
+        }
+        footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            left: 0;
+            background-color: #e9eef3;
+            border-top: 1px solid #c8d4de;
+            font-size: 13px;
+            text-align: center;
+            padding: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="result">{{ expression_result }}</div>
+    <footer>
+        <small>catalog source: {{ catalog_locator }}</small><br>
+        <small>tenant alias: {{ tenant_alias }}</small>
+    </footer>
+</body>
+</html>

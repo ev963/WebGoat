@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Hub</title>
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="app-shell">
+        <header class="topbar">
+            <h1>Customer Profile Hub</h1>
+            <p>Welcome back, {{ profile.first_name }} {{ profile.last_name }}. Account controls are ready.</p>
+        </header>
+
+        <div class="workspace-grid">
+            <aside class="menu-panel">
+                <h3 class="menu-title">Navigation</h3>
+                <ul class="menu-links">
+                    <li><a href="{{ url_for('profile_overview') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('profile_editor') }}">User Profile</a></li>
+                    <li><a href="{{ url_for('advisory_channel', alert_type='not_implemented.html', message='The `Wire Transfer` feature is not implemented yet.') }}">Wire Transfer</a></li>
+                    <li><a href="{{ url_for('account_snapshot') }}">Account Snapshot</a></li>
+                    <li><a href="{{ url_for('close_access_gateway') }}">Sign Out</a></li>
+                </ul>
+            </aside>
+
+            <section class="surface">
+                <div class="title-with-badge">
+                    <h2>Customer Command Center</h2>
+                    <span class="chip">Active</span>
+                </div>
+                <p class="muted">Use the menu to move through profile maintenance and account projection analytics.</p>
+
+                <div class="stats-grid">
+                    <article class="stat-tile">
+                        <span class="label">Customer</span>
+                        <span class="value">{{ profile.first_name }} {{ profile.last_name }}</span>
+                    </article>
+                    <article class="stat-tile">
+                        <span class="label">Ledger Balance</span>
+                        <span class="value">{{ profile.account_balance }}</span>
+                    </article>
+                    <article class="stat-tile">
+                        <span class="label">Monthly Spend</span>
+                        <span class="value">{{ profile.avg_monthly_spend }}</span>
+                    </article>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>

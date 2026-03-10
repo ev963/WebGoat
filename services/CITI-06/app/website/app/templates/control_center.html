@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CITI-06 Control Center</title>
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <style>
+        body {
+            background: #121417;
+            color: #edf1f5;
+        }
+        .sidebar {
+            min-height: 100vh;
+            padding: 22px;
+            background-color: #1b2129;
+            border-right: 2px solid #3f9de8;
+        }
+        .sidebar h3 {
+            color: #83cdff;
+            font-size: 20px;
+            margin-bottom: 18px;
+        }
+        .nav-link {
+            color: #83cdff;
+            border: 1px solid #3f9de8;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            padding: 10px 14px;
+        }
+        .nav-link:hover {
+            color: #d9f0ff;
+            background-color: #243243;
+        }
+        .content {
+            padding: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-3 sidebar">
+                <h3>Printer Operations Console</h3>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('printer_overview') }}">Overview</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('network_tuning_console') }}">Network Tuning</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('maintenance_vault') }}">Maintenance Vault</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('operator_sign_out') }}">Sign Out</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="col-md-9 content">
+                <h1>Fleet Status</h1>
+                <p>
+                    Welcome to the CITI-06 multi-function printer control center. Use this panel to supervise queue
+                    health, device diagnostics, and operator workflows.
+                </p>
+                {% if operator %}
+                    <p>Current operator: <strong>{{ operator.username }}</strong></p>
+                {% endif %}
+                {% if error_message %}
+                    <div class="alert alert-warning mt-3">
+                        {{ error_message }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

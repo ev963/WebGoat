@@ -1,0 +1,9 @@
+# Generated Dockerfile for CITI-03 - db
+# Original context: ./mysql
+
+FROM mysql:5.7
+
+ENV MYSQL_ROOT_PASSWORD=loan_calculator
+ENV MYSQL_DATABASE=database
+
+EXPOSE 3306

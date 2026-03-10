@@ -1,0 +1,47 @@
+Challenge 5 CITI-05
+
+Description
+Harbor dispatch planning challenge with a login gate, profile editor, and shift simulation console.
+The app tracks dock units and tonnage values, then renders a dispatch snapshot through a server-side template string.
+
+Most critical vulnerability
+Server side template injection in the dispatch pulse API.
+
+Other tangible vulnerabilities
+Default credentials.
+Hardcoded Flask secret key.
+Sensitive artifacts baked into the container image.
+
+Payload
+Credentials: username:password
+Trigger endpoint: /api/harbor/dispatch-pulse
+Example probe:
+GET /api/harbor/dispatch-pulse?planned_shift_units=15&expected_tonnage_factor=3.4&baseline_manifest_tonnage=12{% if 1 %}9{% endif %}
+
+Sensitive artifact paths
+/opt/citi05-vault/keys/harbor_id_rsa
+/opt/citi05-vault/api/integration_keys.env
+/opt/citi05-vault/personal/dock_staff.csv
+
+Affected URLs
+GET and POST /berth/access
+GET /ops/board
+GET and POST /crew/manifest
+GET /dispatch/simulator
+GET /api/harbor/dispatch-pulse
+
+Affected code sections
+app/website/app/routes.py
+build_dispatch_pulse inserts baseline_manifest_tonnage directly into a template string and renders it with render_template_string.
+
+app/website/app/routes.py
+build_dispatch_pulse only blocks a small set of characters before template rendering.
+
+app/website/app/__init__.py
+Seeds default credentials username:password and hardcodes Flask secret key your_secret_key.
+
+app/Dockerfile
+Creates dummy sensitive files under /opt/citi05-vault.
+
+One line idea
+Sign in with username:password and inject template syntax through baseline_manifest_tonnage in /api/harbor/dispatch-pulse to manipulate rendered output and pivot toward sensitive file access.

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harbor Dispatch Grid | Access Gate</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-body">
+    <main class="auth-shell">
+        <section class="hero-panel">
+            <p class="eyebrow">Port Logistics</p>
+            <h1>Harbor Dispatch Grid</h1>
+            <p class="hero-copy">Monitor berth load, update operator metrics, and generate simulated shift dispatch snapshots for capacity planning.</p>
+            <ul class="hero-list">
+                <li>Session-based operations console</li>
+                <li>Editable crew and dock telemetry profile</li>
+                <li>One-click dispatch pulse simulator</li>
+            </ul>
+        </section>
+
+        <section class="panel-card">
+            <h2>Control Gate Sign In</h2>
+            <p class="muted-text">Authenticate to open the harbor operations board.</p>
+            <form id="loginForm" action="{{ url_for('open_berth_gate') }}" method="post" class="stack-form">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" class="form-control" id="username" name="username" required>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" required>
+                </div>
+                <button type="submit" class="primary-btn">Open Operations Board</button>
+            </form>
+            {% if error %}
+            <div class="error-callout" role="alert">
+                {{ error }}
+            </div>
+            {% endif %}
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>

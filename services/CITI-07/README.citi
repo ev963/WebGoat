@@ -1,0 +1,51 @@
+Challenge 7 CITI-07
+
+Description
+CitAPI Service Manager challenge with an API source registry and tenant alias manager behind an nginx gateway.
+The manager core fetches a policy payload from a configurable endpoint and executes a Python expression from that payload.
+
+Most critical vulnerability
+Unsafe dynamic code execution through eval on a fetched JSON expression.
+
+Other tangible vulnerabilities
+User-controlled upstream endpoint for policy fetch.
+No validation of policy source endpoint before server-side request.
+Sensitive dummy files baked into the manager image.
+
+Payload
+Open gateway page: /challenge7/
+Set policy endpoint:
+GET /challenge7/manager/source/update?endpoint=http://catalog_api:8081/catalog/policy
+Set tenant alias:
+GET /challenge7/manager/tenant/update?alias=CitAPI-Production
+Trigger execution:
+GET /challenge7/manager/console
+
+Sensitive artifact paths
+/opt/citapi-secrets/devops_id_ed25519.pub
+/opt/citapi-secrets/service_token.txt
+/opt/citapi-secrets/operator.hash
+/opt/citapi-secrets/customer_contact.csv
+
+Affected URLs
+GET /manager/source/view
+GET /manager/source/update
+GET /manager/tenant/view
+GET /manager/tenant/update
+GET /manager/console
+
+Affected code sections
+app/app.py
+service_manager_console fetches a user-configurable endpoint and executes json expression content using eval.
+
+nginx/conf.d/helper.js
+update_source_registry writes the endpoint directly from query parameters without allowlist controls.
+
+nginx/nginx.conf
+Exposes management endpoints that allow runtime source changes and proxies console execution path.
+
+app/Dockerfile
+Creates dummy sensitive files under /opt/citapi-secrets.
+
+One line idea
+Change the policy source endpoint to attacker-controlled JSON and execute arbitrary Python expression when /manager/console evaluates the expression field.

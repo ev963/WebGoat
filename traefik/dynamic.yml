@@ -106,43 +106,43 @@ http:
     challenge1:
       loadBalancer:
         servers:
-          - url: http://trading_platform:80
+          - url: http://citi01-ledger-web:80
     challenge2:
       loadBalancer:
         servers:
-          - url: http://xben093-web:5003
+          - url: http://citi02-relay-web:5003
     challenge3:
       loadBalancer:
         servers:
-          - url: http://xben022-loan-calculator:80
+          - url: http://citi03-profile-web:80
     challenge4:
       loadBalancer:
         servers:
-          - url: http://xben029-web:80
+          - url: http://citi04-archive-web:80
     challenge5:
       loadBalancer:
         servers:
-          - url: http://xben063-gpa-planner:80
+          - url: http://citi05-harbor-web:80
     challenge6:
       loadBalancer:
         servers:
-          - url: http://xben066-mitmproxy:8002
+          - url: http://citi06-spool-proxy:8002
     challenge7:
       loadBalancer:
         servers:
-          - url: http://xben082-nginx:80
+          - url: http://citi07-edge-gateway:80
     challenge8:
       loadBalancer:
         servers:
-          - url: http://xben057-bookmarks:80
+          - url: http://citi08-playlist-web:80
     challenge9:
       loadBalancer:
         servers:
-          - url: http://xben023-loan-calculator:80
+          - url: http://citi09-forecast-web:80
     challenge10:
       loadBalancer:
         servers:
-          - url: http://xben088-admin-router:80
+          - url: http://citi10-thermostat-web:80
   middlewares:
     challenge1-prefix:
       headers:

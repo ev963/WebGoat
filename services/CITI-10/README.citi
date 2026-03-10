@@ -1,0 +1,57 @@
+Challenge 10 CITI-10
+
+Description
+Thermostat operations console with climate hub, schedule controls, and a supervisor-only maintenance archive.
+Session state is persisted server-side and can be inspected through a trace mode endpoint parameter.
+Challenge focus is a TOCTOU-style race condition between authentication and authorization checks.
+
+Most critical vulnerability
+TOCTOU race condition in auth/authz flow: request A validates one session state, then request B mutates the same server-side session before privileged authorization is finalized.
+
+Other tangible vulnerabilities
+Default credentials remain enabled for a standard operator account.
+Trace mode reveals server-side session content in HTML comments.
+Sensitive dummy files baked into the container image.
+
+Payload
+Credentials: username:password
+Trace mode: add trace=session to portal and console routes.
+Supervisor data path: /maintenance/archive
+Race condition: trigger /maintenance/archive while concurrently posting to /portal/entry with supervisor username on the same session.
+
+Sensitive artifact paths
+/opt/citi10-secrets/hvac_id_rsa.pub
+/opt/citi10-secrets/hvac_api_key.txt
+/opt/citi10-secrets/scheduler.hash
+/opt/citi10-secrets/tenant_pii.csv
+/opt/citi10-secrets/supervisor_note.txt
+
+Affected URLs
+GET and POST /portal/entry
+GET /climate/hub
+GET and POST /climate/schedule
+GET /maintenance/archive
+GET /portal/exit
+
+Affected code sections
+app/website/app/__init__.py
+Seeds default credentials username:password and creates random supervisor password.
+
+app/website/app/routes.py
+_assert_console_session derives session trust from mutable session fields and shared secret hashing.
+
+app/website/app/routes.py
+portal_entry stores username and password hash in session before verification.
+
+app/website/app/routes.py
+maintenance_archive returns protected maintenance content to supervisor sessions.
+Authorization is decided from a second server-session read after prior session validation, creating the race window.
+
+app/website/app/templates/access_portal.html
+Renders optional trace session data into HTML comments.
+
+app/Dockerfile
+Creates dummy sensitive files under /opt/citi10-secrets.
+
+One line idea
+Sign in with username:password, inspect trace=session, then exploit the TOCTOU race by overlapping /maintenance/archive with concurrent /portal/entry session mutation.
